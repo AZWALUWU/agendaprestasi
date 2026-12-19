@@ -16,6 +16,9 @@ dist-ssr
 .nitro
 *.local
 
+# Supabase local state
+supabase/.temp/
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

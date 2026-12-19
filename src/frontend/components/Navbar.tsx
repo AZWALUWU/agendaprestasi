@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { Home, GraduationCap, Trophy, Zap, Calendar, Menu, X, LogIn, LogOut, LayoutDashboard, User, Lock, FileText } from "lucide-react";
+import { Home, GraduationCap, Trophy, Calendar, Menu, X, LogIn, LogOut, LayoutDashboard, User, Lock, FileText } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@frontend/hooks/use-auth";
 import { useUserRole } from "@frontend/hooks/useUserRole";
@@ -14,8 +14,7 @@ import { EVENTS } from "@/lib/analytics/event-names";
 const NAV_LINKS = [
   { to: "/", label: "Beranda", icon: Home, matchExact: true },
   { to: "/?category=scholarship", label: "Beasiswa", icon: GraduationCap, matchParam: "scholarship" },
-  { to: "/?category=competition", label: "Lomba", icon: Trophy, matchParam: "competition" },
-  { to: "/?category=event", label: "Event", icon: Zap, matchParam: "event" },
+  { to: "/?category=competition_event", label: "Lomba & Event", icon: Trophy, matchParam: "competition_event" },
   { to: "/calendar", label: "Kalender", icon: Calendar, matchExact: false },
 ] as const;
 

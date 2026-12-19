@@ -9,10 +9,7 @@ import { type Post, type PostInsert } from "@backend/queries/posts";
 import {
   ALL_CATEGORIES,
   CATEGORY_CONFIG,
-  ALL_TAGS,
-  TAG_CONFIG,
   type Category,
-  type PostTag,
 } from "@frontend/lib/getCategoryConfig";
 import { toast } from "sonner";
 import { Eye, Code } from "lucide-react";
@@ -32,9 +29,6 @@ export function PostForm({ initialData, onSubmit, loading }: PostFormProps) {
   const [category, setCategory] = useState<Category>(
     (initialData?.category as Category) ?? "scholarship"
   );
-  const [tags, setTags] = useState<PostTag[]>(
-    (initialData?.tags as PostTag[]) ?? []
-  );
   const [openDate, setOpenDate] = useState(initialData?.open_date ?? "");
   const [deadline, setDeadline] = useState(initialData?.deadline ?? "");
   const [announcementDate, setAnnouncementDate] = useState(
@@ -50,12 +44,6 @@ export function PostForm({ initialData, onSubmit, loading }: PostFormProps) {
 
   const { user } = useAuth();
 
-  const handleTagToggle = (tag: PostTag) => {
-    setTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
-  };
-
   const handleSubmit = (status: "draft" | "published") => {
     if (!title.trim()) { toast.error("Judul harus diisi"); return; }
     if (!slug.trim()) { toast.error("Slug harus diisi"); return; }
@@ -65,7 +53,6 @@ export function PostForm({ initialData, onSubmit, loading }: PostFormProps) {
       description: description.trim() || null,
       content: content.trim() || null,
       category,
-      tags,
       open_date: openDate || null,
       deadline: deadline || null,
       announcement_date: announcementDate || null,
@@ -141,43 +128,6 @@ export function PostForm({ initialData, onSubmit, loading }: PostFormProps) {
             </label>
           ))}
         </div>
-      </div>
-
-      {/* Tags */}
-      <div className="space-y-2">
-        <Label>
-          Tags
-          <span className="ml-2 text-xs font-normal text-muted-foreground">
-            (Pilih semua yang sesuai)
-          </span>
-        </Label>
-        <div className="flex flex-wrap gap-2">
-          {ALL_TAGS.map((tag) => {
-            const config = TAG_CONFIG[tag];
-            const selected = tags.includes(tag);
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => handleTagToggle(tag)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-all border ${
-                  selected
-                    ? config.pillClass + " ring-2 ring-offset-1 ring-primary/50"
-                    : "bg-secondary text-muted-foreground border-border hover:bg-secondary/80"
-                }`}
-              >
-                {selected && <span className="mr-1">✓</span>}
-                {config.label}
-              </button>
-            );
-          })}
-        </div>
-        {tags.length > 0 && (
-          <p className="text-xs text-muted-foreground">
-            {tags.length} tag dipilih:{" "}
-            {tags.map((t) => TAG_CONFIG[t].label).join(", ")}
-          </p>
-        )}
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">

@@ -9,9 +9,6 @@ export type PostUpdate = Database["public"]["Tables"]["posts"]["Update"];
 const LIST_COLUMNS =
   "id, title, slug, description, category, tags, open_date, deadline, announcement_date, link, author_id, status, created_at, updated_at" as const;
 
-// ponytail: client-side cache invalidation removed — the 5-minute KV TTL
-// is sufficient for a content platform. Re-add via server function if
-// instant propagation becomes necessary.
 
 // ======================================================
 // PUBLIC QUERIES

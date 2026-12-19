@@ -19,15 +19,16 @@ export default defineConfig(({ command, mode }) => {
       ...(command === "build"
         ? [
             cloudflare(),
-            sentryVitePlugin({
-              org: env.SENTRY_ORG,
-              project: env.SENTRY_PROJECT,
-              authToken: env.SENTRY_AUTH_TOKEN,
-
-              sourcemaps: {
-                assets: "./dist/**",
-              },
-            }),
+            ...(env.SENTRY_ORG && env.SENTRY_PROJECT && env.SENTRY_AUTH_TOKEN && !process.env.SKIP_SENTRY_UPLOAD && env.SENTRY_PROJECT !== "agendaprestasi"
+              ? [
+                  sentryVitePlugin({
+                    org: env.SENTRY_ORG,
+                    project: env.SENTRY_PROJECT,
+                    authToken: env.SENTRY_AUTH_TOKEN,
+                    sourcemaps: { assets: "./dist/**" },
+                  }),
+                ]
+              : []),
           ]
         : []),
     ],

@@ -14,7 +14,7 @@ const clients = new Map<
 
 let lastCleanup = Date.now();
 
-const CACHE_TTL_SECONDS = 3600;
+const CACHE_TTL_SECONDS = 300;
 
 const POSTS_PER_PAGE = 12;
 
@@ -100,7 +100,7 @@ async function handleCacheApi(
       // DELETE COMMON CACHE PAGES
       const keys: string[] = [];
 
-      const categories = ["all", "scholarship", "competition", "event"];
+      const categories = ["all", "scholarship", "competition_event"];
 
       const pages = ["1", "2", "3", "4", "5"];
 
@@ -172,6 +172,8 @@ async function populateCache(
   const limit = url.searchParams.get("limit") ?? String(POSTS_PER_PAGE);
 
   const cacheKey = CACHE_KEYS.posts(category, page, limit);
+
+  if (response.status !== 200) return;
 
   try {
     const body = await response.clone().text();

@@ -1,13 +1,12 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState, useMemo, useCallback } from "react";
-import { ChevronLeft, ChevronRight, Filter, X, Calendar as CalendarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Calendar as CalendarIcon } from "lucide-react";
 import { Navbar } from "@frontend/components/Navbar";
 import { useCalendarPosts } from "@frontend/hooks/useCalendarPosts";
 import { getPostStatus } from "@frontend/lib/getPostStatus";
 import { StatusBadge } from "@frontend/components/StatusBadge";
 import { Button } from "@frontend/components/ui/button";
-import { useIsMobile } from "@frontend/hooks/use-mobile";
-import { ALL_CATEGORIES, CATEGORY_CONFIG, getCategoryConfig, type Category } from "@frontend/lib/getCategoryConfig";
+import { ALL_CATEGORIES, CATEGORY_CONFIG, getCategoryConfig } from "@frontend/lib/getCategoryConfig";
 import { MonthlyListSection } from "@frontend/components/calendar/MonthlyListSection";
 import { getMonthLabelID } from "@frontend/lib/formatDate";
 import { supabase } from "@backend/supabase/client";
@@ -30,7 +29,6 @@ export const Route = createFileRoute("/calendar")({
 });
 
 type EventType = "open" | "deadline" | "announcement";
-type CategoryFilter = Category;
 
 interface CalendarEvent {
   id: string;
@@ -62,12 +60,7 @@ function CalendarPage() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [categoryFilters, setCategoryFilters] = useState<Set<CategoryFilter>>(new Set(ALL_CATEGORIES));
-  const [eventTypeFilters, setEventTypeFilters] = useState<Set<EventType>>(new Set(["open", "deadline", "announcement"]));
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
-  const isMobile = useIsMobile(); // < 768px
-
   const { data: posts, isLoading, isError, refetch } = useCalendarPosts(year, month);
 
   const maxDate = new Date(now.getFullYear(), now.getMonth() + 13, 1);
@@ -88,24 +81,24 @@ function CalendarPage() {
     if (!posts) return [];
     const result: CalendarEvent[] = [];
     for (const post of posts) {
-      if (post.open_date && eventTypeFilters.has("open") && categoryFilters.has(post.category as CategoryFilter)) {
+      if (post.open_date) {
         result.push({ ...post, eventType: "open", date: post.open_date });
       }
-      if (post.deadline && eventTypeFilters.has("deadline") && categoryFilters.has(post.category as CategoryFilter)) {
+      if (post.deadline) {
         result.push({ ...post, eventType: "deadline", date: post.deadline });
       }
-      if (post.announcement_date && eventTypeFilters.has("announcement") && categoryFilters.has(post.category as CategoryFilter)) {
+      if (post.announcement_date) {
         result.push({ ...post, eventType: "announcement", date: post.announcement_date });
       }
     }
     return result;
-  }, [posts, categoryFilters, eventTypeFilters]);
+  }, [posts]);
 
   const monthLabel = getMonthLabelID(year, month);
 
   const groupedPosts = useMemo(() => {
     type P = NonNullable<typeof posts>[number];
-    const empty = { scholarship: [] as P[], competition: [] as P[], event: [] as P[] };
+    const empty = { scholarship: [] as P[], competition_event: [] as P[] };
     if (!posts) return empty;
     const unique = Array.from(new Map(posts.map((p) => [p.id, p])).values());
     const sortByDeadline = (arr: P[]) =>
@@ -116,8 +109,7 @@ function CalendarPage() {
       });
     return {
       scholarship: sortByDeadline(unique.filter((p) => p.category === "scholarship")),
-      competition: sortByDeadline(unique.filter((p) => p.category === "competition")),
-      event: sortByDeadline(unique.filter((p) => p.category === "event")),
+      competition_event: sortByDeadline(unique.filter((p) => p.category === "competition_event")),
     };
   }, [posts]);
 
@@ -142,24 +134,6 @@ function CalendarPage() {
 
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-  const toggleCategoryFilter = (cat: CategoryFilter) => {
-    setCategoryFilters((prev) => {
-      const next = new Set(prev);
-      if (next.has(cat)) next.delete(cat);
-      else next.add(cat);
-      return next;
-    });
-  };
-
-  const toggleEventTypeFilter = (et: EventType) => {
-    setEventTypeFilters((prev) => {
-      const next = new Set(prev);
-      if (next.has(et)) next.delete(et);
-      else next.add(et);
-      return next;
-    });
-  };
-
   // Use bottom sheet for < 640px (sm breakpoint), centered modal for >= 640px
   // useIsMobile is 768px, so we check window width for 640 cutoff
   const isSmallMobile = typeof window !== "undefined" && window.innerWidth < 640;
@@ -181,30 +155,7 @@ function CalendarPage() {
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-          <div className="relative">
-            <Button variant="outline" size="sm" onClick={() => setFilterOpen((v) => !v)}>
-              <Filter className="mr-1 h-4 w-4" /> Filter
-            </Button>
-            {filterOpen && (
-              <div className="absolute right-0 top-full z-40 mt-2 w-52 rounded-lg border bg-card p-3 shadow-lg">
-                <p className="mb-2 text-xs font-semibold text-muted-foreground">Kategori</p>
-                {ALL_CATEGORIES.map((key) => (
-                  <label key={key} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-secondary">
-                    <input type="checkbox" checked={categoryFilters.has(key)} onChange={() => toggleCategoryFilter(key)} className="accent-primary" />
-                    {CATEGORY_CONFIG[key].label}
-                  </label>
-                ))}
-                <hr className="my-2" />
-                <p className="mb-2 text-xs font-semibold text-muted-foreground">Tanggal</p>
-                {([["open", "Tanggal Buka"], ["deadline", "Deadline"], ["announcement", "Pengumuman"]] as const).map(([key, label]) => (
-                  <label key={key} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-secondary">
-                    <input type="checkbox" checked={eventTypeFilters.has(key)} onChange={() => toggleEventTypeFilter(key)} className="accent-primary" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
+
         </div>
 
         {/* Legend — below header on mobile, below grid on desktop */}
@@ -330,8 +281,7 @@ function CalendarPage() {
               Jadwal {monthLabel} {year}
             </h2>
             <MonthlyListSection category="scholarship" posts={groupedPosts.scholarship} isLoading={isLoading} monthLabel={monthLabel} />
-            <MonthlyListSection category="competition" posts={groupedPosts.competition} isLoading={isLoading} monthLabel={monthLabel} />
-            <MonthlyListSection category="event" posts={groupedPosts.event} isLoading={isLoading} monthLabel={monthLabel} />
+            <MonthlyListSection category="competition_event" posts={groupedPosts.competition_event} isLoading={isLoading} monthLabel={monthLabel} />
           </div>
         )}
       </div>

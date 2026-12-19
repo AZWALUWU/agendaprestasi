@@ -249,9 +249,9 @@ The caching system uses **Cloudflare KV** with the following strategy:
 
 ### Strategy
 
-1. **Read**: Worker intercepts GET `/api/posts` → checks KV → hit returns cached, miss proceeds to SSR then populates KV
-2. **Skip cache**: Requests with `search` or `tags` parameters go directly to SSR
-3. **Expiry**: Cache valid for 5 minutes, auto-expires — no manual invalidation from the client
+1. **Read**: Worker intercepts GET `/api/posts` → checks KV → hit returns cached, miss proceeds to the TanStack Start API route then stores the response in KV
+2. **Skip cache**: Requests with `search` or `tags` parameters go directly to the API route
+3. **Expiry**: Cache valid for 5 minutes; the invalidation endpoint can clear common cache keys
 
 ### Technical Details
 

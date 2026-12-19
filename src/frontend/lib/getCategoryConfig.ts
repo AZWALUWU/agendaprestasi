@@ -1,13 +1,10 @@
-// Single source of truth for category presentation (label, colors, icons).
-// Never hardcode category colors/labels in components — always read from here.
-
-import { GraduationCap, Trophy, Zap, type LucideIcon } from "lucide-react";
+import { GraduationCap, Trophy, type LucideIcon } from "lucide-react";
 
 // ============================================================================
 // CATEGORY
 // ============================================================================
 
-export type Category = "scholarship" | "competition" | "event";
+export type Category = "scholarship" | "competition_event";
 
 export interface CategoryConfig {
   label: string;
@@ -38,31 +35,20 @@ export const CATEGORY_CONFIG: Record<Category, CategoryConfig> = {
     filterLabel: "Beasiswa",
     emptyMessage: "Belum ada beasiswa yang tersedia.",
   },
-  competition: {
-    label: "Lomba",
+  competition_event: {
+    label: "Lomba & Event",
     icon: Trophy,
     badgeClass: "bg-emerald-100 text-emerald-800 border border-emerald-200",
     pillClass: "bg-emerald/10 text-emerald",
     dotClass: "bg-emerald-500",
     calendarPillClass:
       "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
-    filterLabel: "Lomba",
-    emptyMessage: "Belum ada lomba yang tersedia.",
-  },
-  event: {
-    label: "Event",
-    icon: Zap,
-    badgeClass: "bg-violet-100 text-violet-800 border border-violet-200",
-    pillClass: "bg-violet-100 text-violet-800",
-    dotClass: "bg-violet-500",
-    calendarPillClass:
-      "bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300",
-    filterLabel: "Event",
-    emptyMessage: "Belum ada event yang tersedia.",
+    filterLabel: "Lomba & Event",
+    emptyMessage: "Belum ada lomba atau event yang tersedia.",
   },
 };
 
-export const ALL_CATEGORIES: Category[] = ["scholarship", "competition", "event"];
+export const ALL_CATEGORIES: Category[] = ["scholarship", "competition_event"];
 
 export function getCategoryConfig(category: string): CategoryConfig {
   return (
