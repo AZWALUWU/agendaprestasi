@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { signOut } from "@backend/auth/auth";
 import { Button } from "@frontend/components/ui/button";
 import { FullPageSpinner } from "@frontend/components/ui/FullPageSpinner";
-import { LayoutDashboard, LogOut, FileQuestion, ClipboardList } from "lucide-react";
+import { LayoutDashboard, LogOut, FileQuestion, ClipboardList, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminLayout,
@@ -50,6 +50,9 @@ function AdminLayout() {
           <div className="flex items-center gap-1 sm:gap-2">
             <Link to="/admin" className="flex items-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary">
               <LayoutDashboard className="h-4 w-4" /> <span className="hidden sm:inline">Posts</span>
+            </Link>
+            <Link to="/admin/posts/ai" className="flex items-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary">
+              <Sparkles className="h-4 w-4" /> <span className="hidden sm:inline">Draft AI</span>
             </Link>
             <Button variant="ghost" size="sm" onClick={async () => { await signOut(); navigate({ to: "/" }); }}>
               <LogOut className="mr-1 h-4 w-4" /> Keluar

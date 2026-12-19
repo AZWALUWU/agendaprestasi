@@ -18,7 +18,9 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as PostsSlugRouteImport } from './routes/posts.$slug'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ApiPostsRouteImport } from './routes/api.posts'
+import { Route as ApiAiDraftRouteImport } from './routes/api.ai-draft'
 import { Route as AdminPostsNewRouteImport } from './routes/admin.posts.new'
+import { Route as AdminPostsAiRouteImport } from './routes/admin.posts.ai'
 import { Route as AdminPostsIdEditRouteImport } from './routes/admin.posts.$id.edit'
 
 const ProfileRoute = ProfileRouteImport.update({
@@ -66,9 +68,19 @@ const ApiPostsRoute = ApiPostsRouteImport.update({
   path: '/api/posts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiDraftRoute = ApiAiDraftRouteImport.update({
+  id: '/api/ai-draft',
+  path: '/api/ai-draft',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPostsNewRoute = AdminPostsNewRouteImport.update({
   id: '/posts/new',
   path: '/posts/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPostsAiRoute = AdminPostsAiRouteImport.update({
+  id: '/posts/ai',
+  path: '/posts/ai',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPostsIdEditRoute = AdminPostsIdEditRouteImport.update({
@@ -83,10 +95,12 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/api/ai-draft': typeof ApiAiDraftRoute
   '/api/posts': typeof ApiPostsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/posts/$slug': typeof PostsSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/posts/ai': typeof AdminPostsAiRoute
   '/admin/posts/new': typeof AdminPostsNewRoute
   '/admin/posts/$id/edit': typeof AdminPostsIdEditRoute
 }
@@ -95,10 +109,12 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/api/ai-draft': typeof ApiAiDraftRoute
   '/api/posts': typeof ApiPostsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/posts/$slug': typeof PostsSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/posts/ai': typeof AdminPostsAiRoute
   '/admin/posts/new': typeof AdminPostsNewRoute
   '/admin/posts/$id/edit': typeof AdminPostsIdEditRoute
 }
@@ -109,10 +125,12 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/api/ai-draft': typeof ApiAiDraftRoute
   '/api/posts': typeof ApiPostsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/posts/$slug': typeof PostsSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/posts/ai': typeof AdminPostsAiRoute
   '/admin/posts/new': typeof AdminPostsNewRoute
   '/admin/posts/$id/edit': typeof AdminPostsIdEditRoute
 }
@@ -124,10 +142,12 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/login'
     | '/profile'
+    | '/api/ai-draft'
     | '/api/posts'
     | '/auth/callback'
     | '/posts/$slug'
     | '/admin/'
+    | '/admin/posts/ai'
     | '/admin/posts/new'
     | '/admin/posts/$id/edit'
   fileRoutesByTo: FileRoutesByTo
@@ -136,10 +156,12 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/login'
     | '/profile'
+    | '/api/ai-draft'
     | '/api/posts'
     | '/auth/callback'
     | '/posts/$slug'
     | '/admin'
+    | '/admin/posts/ai'
     | '/admin/posts/new'
     | '/admin/posts/$id/edit'
   id:
@@ -149,10 +171,12 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/login'
     | '/profile'
+    | '/api/ai-draft'
     | '/api/posts'
     | '/auth/callback'
     | '/posts/$slug'
     | '/admin/'
+    | '/admin/posts/ai'
     | '/admin/posts/new'
     | '/admin/posts/$id/edit'
   fileRoutesById: FileRoutesById
@@ -163,6 +187,7 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
+  ApiAiDraftRoute: typeof ApiAiDraftRoute
   ApiPostsRoute: typeof ApiPostsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   PostsSlugRoute: typeof PostsSlugRoute
@@ -233,11 +258,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai-draft': {
+      id: '/api/ai-draft'
+      path: '/api/ai-draft'
+      fullPath: '/api/ai-draft'
+      preLoaderRoute: typeof ApiAiDraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/posts/new': {
       id: '/admin/posts/new'
       path: '/posts/new'
       fullPath: '/admin/posts/new'
       preLoaderRoute: typeof AdminPostsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/posts/ai': {
+      id: '/admin/posts/ai'
+      path: '/posts/ai'
+      fullPath: '/admin/posts/ai'
+      preLoaderRoute: typeof AdminPostsAiRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/posts/$id/edit': {
@@ -252,12 +291,14 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminPostsAiRoute: typeof AdminPostsAiRoute
   AdminPostsNewRoute: typeof AdminPostsNewRoute
   AdminPostsIdEditRoute: typeof AdminPostsIdEditRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
+  AdminPostsAiRoute: AdminPostsAiRoute,
   AdminPostsNewRoute: AdminPostsNewRoute,
   AdminPostsIdEditRoute: AdminPostsIdEditRoute,
 }
@@ -270,6 +311,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
+  ApiAiDraftRoute: ApiAiDraftRoute,
   ApiPostsRoute: ApiPostsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   PostsSlugRoute: PostsSlugRoute,

@@ -16,5 +16,8 @@
 			"id": "60556cc7e5984a0b84073a34ec8db9ca",
 			"remote": true
 		}
-	]
+	],
+	"ai": {
+		"binding": "AI"
+	}
 }
